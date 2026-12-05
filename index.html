@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="entete">
+    <div class="conteneur">
+        <h1>Intérêts simples</h1>
+    </div>
+</header>
+
+<nav class="onglets conteneur" role="tablist">
+    <button class="onglet actif" data-cible="calcul">Calculatrice</button>
+    <button class="onglet" data-cible="evolution">Évolution</button>
+    <button class="onglet" data-cible="epargne">Compte d'épargne</button>
+</nav>
+
+<main class="conteneur">
+
+    
+    <div class="barre-base">
+        <span>Base de calcul :</span>
+        <label><input type="radio" name="base" value="360" checked> Année commerciale (360 j)</label>
+        <label><input type="radio" name="base" value="365"> Année civile (365 j)</label>
+    </div>
+
+    
+    <section id="calcul" class="panneau actif">
+        <div class="carte">
+            <h2>Que voulez-vous calculer ?</h2>
+            <div class="choix-calcul">
+                <label><input type="radio" name="inconnue" value="interet" checked> Intérêt et valeur acquise</label>
+                <label><input type="radio" name="inconnue" value="capital"> Capital initial</label>
+                <label><input type="radio" name="inconnue" value="taux"> Taux annuel</label>
+                <label><input type="radio" name="inconnue" value="duree"> Durée</label>
+            </div>
+
+            <form id="form-calcul" class="formulaire" novalidate>
+                <div class="champ" data-champ="capital">
+                    <label for="c-capital">Capital placé (DT)</label>
+                    <input type="number" id="c-capital" min="0" step="0.001" placeholder="ex. 5000">
+                </div>
+                <div class="champ" data-champ="va">
+                    <label for="c-va">Valeur acquise (DT)</label>
+                    <input type="number" id="c-va" min="0" step="0.001" placeholder="ex. 5350">
+                </div>
+                <div class="champ" data-champ="taux">
+                    <label for="c-taux">Taux annuel (%)</label>
+                    <input type="number" id="c-taux" min="0" step="0.01" placeholder="ex. 7">
+                </div>
+                <div class="champ champ-duree" data-champ="duree">
+                    <label for="c-duree">Durée</label>
+                    <div class="duree-ligne">
+                        <input type="number" id="c-duree" min="0" step="1" placeholder="ex. 12">
+                        <select id="c-unite">
+                            <option value="jours">jours</option>
+                            <option value="mois" selected>mois</option>
+                            <option value="annees">années</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="bouton">Calculer</button>
+            </form>
+
+            <p id="erreur-calcul" class="erreur" hidden></p>
+            <div id="resultat-calcul" class="resultats" hidden></div>
+        </div>
+    </section>
+    <section id="evolution" class="panneau">
+        <div class="carte">
+            <h2>Évolution d'un placement</h2>
+            <form id="form-evolution" class="formulaire" novalidate>
+                <div class="champ">
+                    <label for="e-capital">Capital placé (DT)</label>
+                    <input type="number" id="e-capital" min="0" step="0.001" value="10000">
+                </div>
+                <div class="champ">
+                    <label for="e-taux">Taux annuel (%)</label>
+                    <input type="number" id="e-taux" min="0" step="0.01" value="6">
+                </div>
+                <div class="champ">
+                    <label for="e-periode">Périodicité</label>
+                    <select id="e-periode">
+                        <option value="mois">Mensuelle</option>
+                        <option value="annee">Annuelle</option>
+                    </select>
+                </div>
+                <div class="champ">
+                    <label for="e-nb">Nombre de périodes</label>
+                    <input type="number" id="e-nb" min="1" max="120" step="1" value="12">
+                </div>
+                <button type="submit" class="bouton">Afficher</button>
+            </form>
+            <p id="erreur-evolution" class="erreur" hidden></p>
+
+            <div id="zone-evolution" hidden>
+                <canvas id="graphique" height="260"></canvas>
+                <p class="legende">
+                    <span class="pastille capital"></span> Capital
+                    <span class="pastille interets"></span> Intérêts cumulés
+                </p>
+                <div class="tableau-scroll">
+                    <table class="tableau" id="tableau-evolution"></table>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="epargne" class="panneau">
+        <div class="carte">
+            <h2>Simulation d'un compte d'épargne</h2>
+            <div class="formulaire">
+                <div class="champ">
+                    <label for="s-taux">Taux annuel de rémunération (%)</label>
+                    <input type="number" id="s-taux" min="0" step="0.01" value="7">
+                </div>
+                <div class="champ">
+                    <label for="s-arrete">Date d'arrêté des comptes</label>
+                    <input type="date" id="s-arrete">
+                </div>
+            </div>
+
+            <h3>Opérations</h3>
+            <p class="note">La première ligne est l'ouverture du compte (dépôt initial).</p>
+            <div class="tableau-scroll">
+                <table class="tableau" id="table-operations">
+                    <thead>
+                        <tr><th>Date</th><th>Type</th><th>Montant (DT)</th><th></th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="actions">
+                <button type="button" class="bouton secondaire" id="ajouter-op">+ Ajouter une opération</button>
+                <button type="button" class="bouton" id="calculer-epargne">Calculer les intérêts</button>
+            </div>
+
+            <p id="erreur-epargne" class="erreur" hidden></p>
+
+            <div id="resultat-epargne" hidden>
+                <h3>Tableau de calcul (méthode des nombres)</h3>
+                <div class="tableau-scroll">
+                    <table class="tableau" id="tableau-epargne"></table>
+                </div>
+                <div class="resultats" id="synthese-epargne"></div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
